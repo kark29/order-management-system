@@ -1,0 +1,68 @@
+package com.example.orders.service.impl;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.example.orders.dto.request.CreateOrderRequest;
+import com.example.orders.dto.response.OrderResponse;
+import com.example.orders.entity.Order;
+import com.example.orders.entity.OrderStatus;
+import com.example.orders.mapper.OrderMapper;
+import com.example.orders.repository.OrderRepository;
+import com.example.orders.service.OrderService;
+
+@Service
+public class OrderServiceImpl implements OrderService {
+
+	private final OrderRepository orderRepository;
+	private final OrderMapper orderMapper;
+
+	@Autowired
+	public OrderServiceImpl(OrderRepository orderRepository, OrderMapper orderMapper) {
+		this.orderRepository = orderRepository;
+		this.orderMapper = orderMapper;
+	}
+
+	@Override
+	public OrderResponse createOrder(CreateOrderRequest request) {
+
+		Order order = orderMapper.toEntity(request);
+
+		if (order.getStatus() == null) {
+			order.setStatus(OrderStatus.PENDING);
+		}
+
+		Order savedOrder = orderRepository.save(order);
+
+		return orderMapper.toResponse(savedOrder);
+
+	}
+
+	@Override
+	public List<OrderResponse> getAllOrders() {
+
+		return orderRepository.findAll().stream().map(orderMapper::toResponse).toList();
+
+	}
+
+	@Override
+	public OrderResponse getOrderById(Long id) {
+
+		Order order = orderRepository.findById(id)
+				.orElseThrow(() -> new RuntimeException("Order not found with id: " + id));
+
+		return orderMapper.toResponse(order);
+	}
+
+	@Override
+	public OrderResponse updateOrder(Long id, CreateOrderRequest request) {
+		return null;
+	}
+
+	@Override
+	public void deleteOrder(Long id) {
+
+	}
+}
