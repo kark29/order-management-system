@@ -7,12 +7,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.orders.dto.request.CreateOrderRequest;
+import com.example.orders.dto.request.UpdateOrderRequest;
 import com.example.orders.dto.response.OrderResponse;
 import com.example.orders.service.OrderService;
 
@@ -44,5 +46,13 @@ public class OrderController {
 	@GetMapping("/{id}")
 	public OrderResponse getOrderById(@PathVariable Long id) {
 		return orderService.getOrderById(id);
+	}
+	
+	@PutMapping("/{id}")
+	public OrderResponse updateOrder(
+	        @PathVariable Long id,
+	        @Valid @RequestBody UpdateOrderRequest request) {
+
+	    return orderService.updateOrder(id, request);
 	}
 }

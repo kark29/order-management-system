@@ -3,6 +3,7 @@ package com.example.orders.mapper;
 import org.springframework.stereotype.Component;
 
 import com.example.orders.dto.request.CreateOrderRequest;
+import com.example.orders.dto.request.UpdateOrderRequest;
 import com.example.orders.dto.response.OrderResponse;
 import com.example.orders.entity.Order;
 
@@ -36,5 +37,15 @@ public class OrderMapper {
 		response.setCreatedAt(order.getCreatedAt());
 
 		return response;
+	}
+	
+	public void updateEntity(UpdateOrderRequest request, Order order) {
+
+	    order.setCustomerName(request.getCustomerName());
+	    order.setCustomerEmail(request.getCustomerEmail());
+	    order.setProductName(request.getProductName());
+	    order.setQuantity(request.getQuantity());
+	    order.setPrice(request.getPrice());
+	    order.setStatus(request.getStatus());
 	}
 }

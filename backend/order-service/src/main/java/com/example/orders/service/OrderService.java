@@ -3,6 +3,7 @@ package com.example.orders.service;
 import java.util.List;
 
 import com.example.orders.dto.request.CreateOrderRequest;
+import com.example.orders.dto.request.UpdateOrderRequest;
 import com.example.orders.dto.response.OrderResponse;
 
 public interface OrderService {
@@ -13,7 +14,7 @@ public interface OrderService {
 
 	OrderResponse getOrderById(Long id);
 
-	OrderResponse updateOrder(Long id, CreateOrderRequest request);
+	OrderResponse updateOrder(Long id, UpdateOrderRequest request);
 
 	void deleteOrder(Long id);
 }

@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.example.orders.dto.request.CreateOrderRequest;
+import com.example.orders.dto.request.UpdateOrderRequest;
 import com.example.orders.dto.response.OrderResponse;
 import com.example.orders.entity.Order;
 import com.example.orders.entity.OrderStatus;
@@ -57,8 +58,16 @@ public class OrderServiceImpl implements OrderService {
 	}
 
 	@Override
-	public OrderResponse updateOrder(Long id, CreateOrderRequest request) {
-		return null;
+	public OrderResponse updateOrder(Long id, UpdateOrderRequest request) {
+
+		Order order = orderRepository.findById(id)
+				.orElseThrow(() -> new RuntimeException("Order not found with id: " + id));
+
+		orderMapper.updateEntity(request, order);
+
+		Order updatedOrder = orderRepository.save(order);
+
+		return orderMapper.toResponse(updatedOrder);
 	}
 
 	@Override
