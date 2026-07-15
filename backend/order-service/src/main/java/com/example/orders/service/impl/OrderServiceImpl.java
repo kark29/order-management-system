@@ -73,5 +73,9 @@ public class OrderServiceImpl implements OrderService {
 	@Override
 	public void deleteOrder(Long id) {
 
+		Order order = orderRepository.findById(id)
+				.orElseThrow(() -> new RuntimeException("Order not found with id: " + id));
+
+		orderRepository.delete(order);
 	}
 }
