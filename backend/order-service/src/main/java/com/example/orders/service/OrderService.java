@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import com.example.orders.dto.request.CreateOrderRequest;
+import com.example.orders.dto.request.OrderSearchRequest;
 import com.example.orders.dto.request.UpdateOrderRequest;
 import com.example.orders.dto.response.OrderResponse;
 import com.example.orders.entity.OrderStatus;
@@ -27,5 +28,9 @@ public interface OrderService {
 	List<OrderResponse> getOrdersByCustomerEmail(String customerEmail);
 
 	List<OrderResponse> getOrdersByProductName(String productName);
+	
+	Page<OrderResponse> searchOrders(
+	        OrderSearchRequest request,
+	        Pageable pageable);
 
 }

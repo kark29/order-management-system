@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.orders.dto.request.CreateOrderRequest;
+import com.example.orders.dto.request.OrderSearchRequest;
 import com.example.orders.dto.request.UpdateOrderRequest;
 import com.example.orders.dto.response.OrderResponse;
 import com.example.orders.entity.OrderStatus;
@@ -92,5 +94,25 @@ public class OrderController {
 	        @RequestParam String productName) {
 
 	    return orderService.getOrdersByProductName(productName);
+	}
+	
+	@GetMapping("/search")
+	public Page<OrderResponse> searchOrders(
+
+	        @RequestParam(required = false) OrderStatus status,
+
+	        @RequestParam(required = false) String customerEmail,
+
+	        @RequestParam(required = false) String productName,
+
+	        @PageableDefault(size = 5) Pageable pageable) {
+
+	    OrderSearchRequest request = new OrderSearchRequest();
+
+	    request.setStatus(status);
+	    request.setCustomerEmail(customerEmail);
+	    request.setProductName(productName);
+
+	    return orderService.searchOrders(request, pageable);
 	}
 }

@@ -6,10 +6,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.stereotype.Service;
 
 import com.example.orders.dto.request.CreateOrderRequest;
+import com.example.orders.dto.request.OrderSearchRequest;
 import com.example.orders.dto.request.UpdateOrderRequest;
 import com.example.orders.dto.response.OrderResponse;
 import com.example.orders.entity.Order;
@@ -18,6 +20,7 @@ import com.example.orders.exception.OrderNotFoundException;
 import com.example.orders.mapper.OrderMapper;
 import com.example.orders.repository.OrderRepository;
 import com.example.orders.service.OrderService;
+import com.example.orders.specification.OrderSpecification;
 
 @Service
 public class OrderServiceImpl implements OrderService {
@@ -80,32 +83,49 @@ public class OrderServiceImpl implements OrderService {
 
 		orderRepository.delete(order);
 	}
-	
+
 	@Override
 	public List<OrderResponse> getOrdersByStatus(OrderStatus status) {
 
-	    return orderRepository.findByStatus(status)
-	            .stream()
-	            .map(orderMapper::toResponse)
-	            .toList();
+		return orderRepository.findByStatus(status).stream().map(orderMapper::toResponse).toList();
 	}
-	
+
 	@Override
 	public List<OrderResponse> getOrdersByCustomerEmail(String customerEmail) {
 
-	    return orderRepository.findByCustomerEmail(customerEmail)
-	            .stream()
-	            .map(orderMapper::toResponse)
-	            .toList();
+		return orderRepository.findByCustomerEmail(customerEmail).stream().map(orderMapper::toResponse).toList();
 	}
-	
+
 	@Override
 	public List<OrderResponse> getOrdersByProductName(String productName) {
 
-	    return orderRepository
-	            .findByProductNameContainingIgnoreCase(productName)
-	            .stream()
-	            .map(orderMapper::toResponse)
-	            .toList();
+		return orderRepository.findByProductNameContainingIgnoreCase(productName).stream().map(orderMapper::toResponse)
+				.toList();
+	}
+
+	@Override
+	public Page<OrderResponse> searchOrders(OrderSearchRequest request, Pageable pageable) {
+
+		Specification<Order> specification =
+		        (root, query, criteriaBuilder) -> criteriaBuilder.conjunction();
+		        
+		// Filter by Status
+		if (request.getStatus() != null) {
+			specification = specification.and(OrderSpecification.hasStatus(request.getStatus()));
+		}
+
+		// Filter by Customer Email
+		if (request.getCustomerEmail() != null && !request.getCustomerEmail().isBlank()) {
+
+			specification = specification.and(OrderSpecification.hasCustomerEmail(request.getCustomerEmail()));
+		}
+
+		// Filter by Product Name
+		if (request.getProductName() != null && !request.getProductName().isBlank()) {
+
+			specification = specification.and(OrderSpecification.hasProductName(request.getProductName()));
+		}
+
+		return orderRepository.findAll(specification, pageable).map(orderMapper::toResponse);
 	}
 }
