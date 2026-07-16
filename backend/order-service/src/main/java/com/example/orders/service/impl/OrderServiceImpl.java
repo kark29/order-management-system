@@ -10,6 +10,7 @@ import com.example.orders.dto.request.UpdateOrderRequest;
 import com.example.orders.dto.response.OrderResponse;
 import com.example.orders.entity.Order;
 import com.example.orders.entity.OrderStatus;
+import com.example.orders.exception.OrderNotFoundException;
 import com.example.orders.mapper.OrderMapper;
 import com.example.orders.repository.OrderRepository;
 import com.example.orders.service.OrderService;
@@ -52,7 +53,7 @@ public class OrderServiceImpl implements OrderService {
 	public OrderResponse getOrderById(Long id) {
 
 		Order order = orderRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("Order not found with id: " + id));
+				.orElseThrow(() -> new OrderNotFoundException(id));
 
 		return orderMapper.toResponse(order);
 	}
@@ -61,7 +62,7 @@ public class OrderServiceImpl implements OrderService {
 	public OrderResponse updateOrder(Long id, UpdateOrderRequest request) {
 
 		Order order = orderRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("Order not found with id: " + id));
+				.orElseThrow(() -> new OrderNotFoundException(id));
 
 		orderMapper.updateEntity(request, order);
 
@@ -74,7 +75,7 @@ public class OrderServiceImpl implements OrderService {
 	public void deleteOrder(Long id) {
 
 		Order order = orderRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("Order not found with id: " + id));
+				.orElseThrow(() -> new OrderNotFoundException(id));
 
 		orderRepository.delete(order);
 	}
