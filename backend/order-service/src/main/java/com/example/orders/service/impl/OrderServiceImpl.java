@@ -3,6 +3,10 @@ package com.example.orders.service.impl;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.stereotype.Service;
 
 import com.example.orders.dto.request.CreateOrderRequest;
@@ -43,17 +47,16 @@ public class OrderServiceImpl implements OrderService {
 	}
 
 	@Override
-	public List<OrderResponse> getAllOrders() {
+	public Page<OrderResponse> getAllOrders(
+			@PageableDefault(size = 5, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
 
-		return orderRepository.findAll().stream().map(orderMapper::toResponse).toList();
-
+		return orderRepository.findAll(pageable).map(orderMapper::toResponse);
 	}
 
 	@Override
 	public OrderResponse getOrderById(Long id) {
 
-		Order order = orderRepository.findById(id)
-				.orElseThrow(() -> new OrderNotFoundException(id));
+		Order order = orderRepository.findById(id).orElseThrow(() -> new OrderNotFoundException(id));
 
 		return orderMapper.toResponse(order);
 	}
@@ -61,8 +64,7 @@ public class OrderServiceImpl implements OrderService {
 	@Override
 	public OrderResponse updateOrder(Long id, UpdateOrderRequest request) {
 
-		Order order = orderRepository.findById(id)
-				.orElseThrow(() -> new OrderNotFoundException(id));
+		Order order = orderRepository.findById(id).orElseThrow(() -> new OrderNotFoundException(id));
 
 		orderMapper.updateEntity(request, order);
 
@@ -74,9 +76,36 @@ public class OrderServiceImpl implements OrderService {
 	@Override
 	public void deleteOrder(Long id) {
 
-		Order order = orderRepository.findById(id)
-				.orElseThrow(() -> new OrderNotFoundException(id));
+		Order order = orderRepository.findById(id).orElseThrow(() -> new OrderNotFoundException(id));
 
 		orderRepository.delete(order);
+	}
+	
+	@Override
+	public List<OrderResponse> getOrdersByStatus(OrderStatus status) {
+
+	    return orderRepository.findByStatus(status)
+	            .stream()
+	            .map(orderMapper::toResponse)
+	            .toList();
+	}
+	
+	@Override
+	public List<OrderResponse> getOrdersByCustomerEmail(String customerEmail) {
+
+	    return orderRepository.findByCustomerEmail(customerEmail)
+	            .stream()
+	            .map(orderMapper::toResponse)
+	            .toList();
+	}
+	
+	@Override
+	public List<OrderResponse> getOrdersByProductName(String productName) {
+
+	    return orderRepository
+	            .findByProductNameContainingIgnoreCase(productName)
+	            .stream()
+	            .map(orderMapper::toResponse)
+	            .toList();
 	}
 }

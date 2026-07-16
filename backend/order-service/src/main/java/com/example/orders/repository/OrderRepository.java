@@ -14,5 +14,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 	List<Order> findByStatus(OrderStatus status);
 
 	List<Order> findByCustomerEmail(String customerEmail);
+	
+	List<Order> findByProductNameContainingIgnoreCase(String productName);
 
 }
